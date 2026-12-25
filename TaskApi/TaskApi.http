@@ -1,0 +1,28 @@
+@baseUrl = http://localhost:5050
+
+GET {{baseUrl}}/api/tasks
+Accept: application/json
+
+###
+
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Pripremiti prezentaciju",
+  "isCompleted": false
+}
+
+###
+
+PUT {{baseUrl}}/api/tasks/1
+Content-Type: application/json
+
+{
+  "title": "Pripremiti prezentaciju",
+  "isCompleted": true
+}
+
+###
+
+DELETE {{baseUrl}}/api/tasks/1
