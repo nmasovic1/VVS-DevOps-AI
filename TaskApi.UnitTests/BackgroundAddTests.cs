@@ -9,12 +9,7 @@ public class BackgroundAddTests
     public async Task Add_InBackground_IsVisible()
     {
         var service = new TodoService();
-        _ = Task.Run(async () =>
-        {
-            await Task.Delay(Random.Shared.Next(0, 100));
-            service.Add("Uciti VVS");
-        });
-        await Task.Delay(50);
+        await Task.Run(() => service.Add("Uciti VVS"));
         Assert.Single(service.GetAll());
     }
 }
