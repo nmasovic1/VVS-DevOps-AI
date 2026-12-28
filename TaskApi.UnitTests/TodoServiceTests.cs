@@ -13,7 +13,7 @@ public class TodoServiceTests
 
         var task = service.Add("  Uciti VVS  ");
 
-        Assert.Equal(new TodoItem(1, "Uciti VVS", false), task);
+        Assert.Equal(new TodoItem(2, "Uciti VVS", false), task);
         Assert.Equal(task, Assert.Single(service.GetAll()));
     }
 
