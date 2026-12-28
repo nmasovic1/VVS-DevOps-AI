@@ -39,7 +39,7 @@ public class TodoService
             if (index == -1)
                 return null;
 
-            var updatedTask = new TodoItem(id, validTitle, isCompleted);
+            var updatedTask = new TodoItem(id, validTitle, tasks[index].IsCompleted);
             tasks[index] = updatedTask;
             return updatedTask;
         }
