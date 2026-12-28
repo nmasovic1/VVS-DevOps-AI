@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  MIN_COVERAGE: 60
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Preuzimanje koda
+        uses: actions/checkout@v6
+
+      - name: Instalacija .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore VVS-DevOps-AI.sln
+
+      - name: Build
+        run: dotnet build VVS-DevOps-AI.sln --no-restore --configuration Release
+
+      - name: Unit testovi
+        run: >
+          dotnet test TaskApi.UnitTests/TaskApi.UnitTests.csproj --no-build --configuration Release
+          --logger "trx;LogFileName=unit.trx"
+          --collect:"XPlat Code Coverage"
+          --results-directory TestResults
+
+      - name: Integracijski (API) testovi
+        run: >
+          dotnet test TaskApi.IntegrationTests/TaskApi.IntegrationTests.csproj --no-build --configuration Release
+          --logger "trx;LogFileName=integration.trx"
+          --collect:"XPlat Code Coverage"
+          --results-directory TestResults
+
+      - name: Izvjestaj o pokrivenosti
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool
+          reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:coveragereport -reporttypes:"Html;JsonSummary;MarkdownSummaryGithub"
+          cat coveragereport/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Quality Gate - minimalna pokrivenost
+        run: |
+          COVERAGE=$(jq -er '.summary.linecoverage | numbers' coveragereport/Summary.json)
+          echo "Pokrivenost: $COVERAGE% (minimum: $MIN_COVERAGE%)"
+          if awk "BEGIN {exit !($COVERAGE < $MIN_COVERAGE)}"; then
+            echo "::error::Quality Gate nije prosao: pokrivenost je ispod $MIN_COVERAGE%"
+            exit 1
+          fi
+
+      - name: Spremanje rezultata
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-rezultati
+          path: |
+            TestResults/
+            coveragereport/
